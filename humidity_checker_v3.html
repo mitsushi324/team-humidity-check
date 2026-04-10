@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>組織の湿度チェッカー｜BeeNii</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+:root {
+  --ink: #1c1a17;
+  --ink-mid: #4a4640;
+  --ink-light: #8a8480;
+  --paper: #f8f5f0;
+  --paper-warm: #f0ece4;
+  --paper-card: #ffffff;
+  --accent: #2d6a4f;
+  --accent-light: #52b788;
+  --accent-faint: #e8f5ee;
+  --warm: #b86e2a;
+  --warm-faint: #fdf0dc;
+  --border: rgba(28,26,23,0.1);
+  --border-mid: rgba(28,26,23,0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* HEADER */
+.header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 48px 24px 40px;
+  text-align: center;
+}
+.header-eyebrow {
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--accent-light);
+  margin-bottom: 12px;
+}
+.header h1 {
+  font-family: 'Noto Serif JP', serif;
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.header p {
+  font-size: 12px;
+  color: rgba(248,245,240,.5);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* MODE BAR */
+.mode-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--paper-warm);
+  justify-content: center;
+}
+.mode-btn {
+  padding: 13px 28px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-light);
+  border-bottom: 2px solid transparent;
+  font-family: inherit;
+  transition: all .2s;
+}
+.mode-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* PROGRESS */
+.progress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper-card);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pb-track {
+  flex: 1;
+  height: 3px;
+  background: var(--paper-warm);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pb-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width .3s ease;
+  width: 0;
+}
+.pb-text { font-size: 11px; color: var(--ink-light); white-space: nowrap; }
+
+/* MAIN */
+.main { max-width: 700px; margin: 0 auto; padding: 28px 16px 160px; }
+
+/* CATEGORY */
+.cat-block {
+  margin-bottom: 28px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--paper-card);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(28,26,23,0.06);
+}
+.cat-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--paper-warm);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cat-letter {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.cat-info { flex: 1; }
+.cat-title { font-weight: 700; font-size: 13px; }
+.cat-sub { font-size: 11px; color: var(--ink-light); }
+.cat-prog { font-size: 12px; color: var(--ink-light); white-space: nowrap; }
+
+/* QUESTION ROW */
+.q-wrap { border-bottom: 1px solid var(--border); }
+.q-wrap:last-of-type { border-bottom: none; }
+
+.q-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  flex-wrap: wrap;
+}
+.q-num {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-light);
+  min-width: 20px;
+  flex-shrink: 0;
+}
+.q-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.65;
+  min-width: 180px;
+}
+
+/* 4 OPTIONS — horizontal */
+.q-opts {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.opt {
+  border: 1.5px solid var(--border-mid);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-mid);
+  white-space: nowrap;
+  transition: all .15s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1;
+}
+.opt:hover { border-color: var(--ink); }
+
+/* selected */
+.opt.sel-pos-ideal { background: var(--accent); border-color: var(--accent); color: #fff; }
+.opt.sel-pos-sad   { background: var(--accent); border-color: var(--accent); color: #fff; }
+.opt.sel-neg-ideal { background: var(--ink-mid); border-color: var(--ink-mid); color: #fff; }
+.opt.sel-neg-sad   { background: var(--ink-mid); border-color: var(--ink-mid); color: #fff; }
+
+/* FEEDBACK */
+.fb-toggle {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 18px 8px 50px;
+  font-size: 11px;
+  color: var(--ink-light);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color .15s;
+}
+.fb-toggle:hover { color: var(--accent); }
+
+.q-feedback {
+  display: none;
+  padding: 0 18px 12px 50px;
+  gap: 8px;
+  align-items: flex-start;
+}
+.q-feedback.open { display: flex; }
+
+.fb-field {
+  flex: 1;
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--ink);
+  resize: vertical;
+  background: var(--paper);
+  min-height: 56px;
+  line-height: 1.6;
+  transition: border-color .15s;
+}
+.fb-field:focus { outline: none; border-color: var(--accent); }
+.fb-submit {
+  padding: 7px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  align-self: flex-end;
+}
+.fb-submit:hover { opacity: .75; }
+.fb-sent {
+  font-size: 11px;
+  color: var(--accent);
+  align-self: flex-end;
+  padding-bottom: 3px;
+  display: none;
+}
+
+/* RESULT PANEL */
+.result-panel {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 16px 20px 18px;
+  z-index: 100;
+  display: none;
+  box-shadow: 0 -6px 28px rgba(0,0,0,.2);
+}
+.result-panel.on { display: block; }
+.result-inner { max-width: 700px; margin: 0 auto; }
+.result-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.result-pct {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-light);
+}
+.result-pct sup { font-size: 17px; opacity: .6; }
+.result-text { flex: 1; min-width: 160px; }
+.result-mode { font-size: 10px; letter-spacing: .15em; color: var(--accent-light); margin-bottom: 2px; }
+.result-diag { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.result-desc { font-size: 12px; color: rgba(248,245,240,.5); line-height: 1.6; }
+.meter-track {
+  height: 4px;
+  background: rgba(255,255,255,.12);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .5s ease, background-color .5s;
+}
+.meter-labels {
+  display: flex;
+  font-size: 9px;
+  color: rgba(248,245,240,.3);
+}
+.meter-labels div { text-align: center; }
+.cat-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.cat-chip {
+  font-size: 10px;
+  background: rgba(255,255,255,.07);
+  border-radius: 4px;
+  padding: 2px 7px;
+  color: rgba(248,245,240,.55);
+}
+.cat-chip strong { color: var(--accent-light); }
+
+/* RESET + FB SUMMARY */
+.reset-wrap { text-align: center; margin-top: 40px; }
+.reset-btn {
+  padding: 9px 22px;
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-light);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .15s;
+}
+.reset-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+.fb-summary {
+  margin-top: 36px;
+  border: 1px dashed var(--border-mid);
+  border-radius: 10px;
+  padding: 20px;
+  background: var(--paper-warm);
+}
+.fb-summary-title { font-weight: 700; font-size: 13px; margin-bottom: 10px; }
+.fb-list { list-style: none; }
+.fb-list li {
+  font-size: 12px;
+  color: var(--ink-mid);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.fb-list li:last-child { border-bottom: none; }
+.fb-q-ref { color: var(--ink-light); flex-shrink: 0; font-size: 11px; padding-top: 1px; }
+.fb-empty { color: var(--ink-light); font-size: 12px; list-style: none; }
+
+/* responsive: narrow screens → opts wrap below text */
+@media (max-width: 540px) {
+  .q-row { flex-wrap: wrap; }
+  .q-opts { flex-wrap: wrap; }
+  .result-pct { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">組織の湿度研究 — BeeNii</div>
+  <h1>組織の湿度チェッカー</h1>
+  <p>5カテゴリ × 10問、計50問で自社の文化的慣習を可視化する</p>
+</div>
+
+<div class="mode-bar">
+  <button class="mode-btn active" onclick="setMode('manager')">経営者・人事版</button>
+  <button class="mode-btn" onclick="setMode('employee')">従業員版</button>
+</div>
+
+<div class="progress-bar">
+  <div class="pb-track"><div class="pb-fill" id="pb-fill"></div></div>
+  <div class="pb-text" id="pb-text">0 / 50 回答済み</div>
+</div>
+
+<div class="main" id="main"></div>
+
+<!-- RESULT -->
+<div class="result-panel" id="result-panel">
+  <div class="result-inner">
+    <div class="result-top">
+      <div class="result-pct" id="r-pct">--<sup>%</sup></div>
+      <div class="result-text">
+        <div class="result-mode" id="r-mode">経営者が把握している湿度</div>
+        <div class="result-diag" id="r-diag">—</div>
+        <div class="result-desc" id="r-desc">回答を進めると診断が表示されます</div>
+      </div>
+    </div>
+    <div class="meter-track"><div class="meter-fill" id="r-meter" style="width:0%"></div></div>
+    <div class="meter-labels">
+      <div style="width:30%">乾燥（〜30%）</div>
+      <div style="width:20%">やや乾燥</div>
+      <div style="width:15%">適温</div>
+      <div style="width:15%">やや過湿</div>
+      <div style="width:20%">過湿（80%〜）</div>
+    </div>
+    <div class="cat-chips" id="r-chips"></div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  { id:'A', label:'記念・承認の儀式',     sub:'個人の節目に、組織が「気づいて届ける」慣習' },
+  { id:'B', label:'コミュニケーション密度', sub:'業務外の「つながり」がどれだけ日常にあるか' },
+  { id:'C', label:'集団行事・越境の慣習',  sub:'組織の「境界線」をどこまで広げているか' },
+  { id:'D', label:'公私の境界線',         sub:'プライベートと仕事の「交わり方」' },
+  { id:'E', label:'集団規範・不文律',     sub:'見えないルールが、組織をどれだけ縛っているか' },
+];
+
+const QUESTIONS = [
+  {id:'A01',cat:'A',text:'社員の誕生日を、職場全体で何らかの形で祝う慣習がある'},
+  {id:'A02',cat:'A',text:'誕生日や入社記念日に、会社から自宅にギフトが届く'},
+  {id:'A03',cat:'A',text:'入社1年目・3年目・5年目など、節目の年に特別な承認がある'},
+  {id:'A04',cat:'A',text:'結婚・出産などのライフイベントに、会社からお祝いが届く'},
+  {id:'A05',cat:'A',text:'退職する社員に、必ず花束や記念品が贈られる'},
+  {id:'A06',cat:'A',text:'昇進・昇格のタイミングで、上司や会社からの公式な祝福がある'},
+  {id:'A07',cat:'A',text:'社員の誕生日や記念日に、社長・上司から直接メッセージが届く'},
+  {id:'A08',cat:'A',text:'長期勤続（10年・20年など）を、全社的に表彰する慣習がある'},
+  {id:'A09',cat:'A',text:'自分の仕事の成果や貢献が、他部署・全社に向けて発信・共有される'},
+  {id:'A10',cat:'A',text:'部署を越えて「ありがとう」を伝え合える仕組みや文化がある'},
+  {id:'B01',cat:'B',text:'社内チャットに業務と関係ない雑談・趣味のチャンネルがある'},
+  {id:'B02',cat:'B',text:'オフィスで業務中に、笑い声や雑談の声が日常的に聞こえる'},
+  {id:'B03',cat:'B',text:'社員が役職名でなく「さん」付け、またはあだ名で呼び合っている'},
+  {id:'B04',cat:'B',text:'昼食を複数の社員が一緒に食べる光景が日常的にある'},
+  {id:'B05',cat:'B',text:'デスクに家族・ペット・趣味の写真や小物を飾っている社員がいる'},
+  {id:'B06',cat:'B',text:'出張や旅行から戻った社員が、同僚にお土産を配る習慣がある'},
+  {id:'B07',cat:'B',text:'社内報・社内SNS・社内ニュースレターなど、業務外の情報発信媒体がある'},
+  {id:'B08',cat:'B',text:'業務中に「最近どう？」など、仕事と無関係な会話が自然に発生する'},
+  {id:'B09',cat:'B',text:'有給休暇を、理由を言わず気楽に取れる雰囲気がある'},
+  {id:'B10',cat:'B',text:'立場・年次に関係なく、誰もが意見や提案を発言できる雰囲気がある'},
+  {id:'C01',cat:'C',text:'忘年会・新年会など、全社規模の季節の集まりが定期的にある'},
+  {id:'C02',cat:'C',text:'社員の家族を招待するイベント（運動会・ホームカミングデーなど）がある'},
+  {id:'C03',cat:'C',text:'社員旅行や、全社員参加の合宿・研修旅行がある'},
+  {id:'C04',cat:'C',text:'退職した元社員と、現役社員が継続的につながっている（OB会など）'},
+  {id:'C05',cat:'C',text:'社長・経営陣の自宅や、プライベートな場に社員が招かれる機会がある'},
+  {id:'C06',cat:'C',text:'業務外のボランティア・地域貢献活動への参加が組織的に促されている'},
+  {id:'C07',cat:'C',text:'育児休暇・介護休暇中の社員も、社内イベントに自然に声がかかる'},
+  {id:'C08',cat:'C',text:'部署を超えたプロジェクトや交流の機会が、定期的に設けられている'},
+  {id:'C09',cat:'C',text:'社内にサークル・部活・共有の趣味スペースなど、業務外のコミュニティがある'},
+  {id:'C10',cat:'C',text:'会社の創立記念日など、会社の節目を全社で祝う慣習がある'},
+  {id:'D01',cat:'D',text:'業務時間外に、同僚から仕事と無関係な連絡（SNS・LINEなど）が来る'},
+  {id:'D02',cat:'D',text:'社員同士が、個人のSNSアカウントを相互フォローしている'},
+  {id:'D03',cat:'D',text:'上司が部下のプライベートな悩みや家庭事情を積極的に聞こうとする'},
+  {id:'D04',cat:'D',text:'同僚の家庭の状況（夫婦関係・介護・子育てなど）を多くの社員が把握している'},
+  {id:'D05',cat:'D',text:'休日に社員同士が、プライベートで遊びに行く関係性がある'},
+  {id:'D06',cat:'D',text:'飲み会の翌朝、参加した社員が互いのデスクに挨拶・お礼に行く習慣がある'},
+  {id:'D07',cat:'D',text:'会社非公認の社員LINEグループや、非公式なコミュニティが存在する'},
+  {id:'D08',cat:'D',text:'社員の個人的なSNS投稿が、職場の話題になることがある'},
+  {id:'D09',cat:'D',text:'冠婚葬祭を欠席する際、その理由を上司や同僚に説明することが求められる'},
+  {id:'D10',cat:'D',text:'自分のプライベートな事情を職場で話すと、不利益につながる雰囲気がある'},
+  {id:'E01',cat:'E',text:'会議前に、主要メンバーへの根回しや事前調整が暗黙のルールになっている'},
+  {id:'E02',cat:'E',text:'始業時間より前に出社すべきという、明文化されていない慣習がある'},
+  {id:'E03',cat:'E',text:'上司や先輩より先に退社することへの、暗黙のプレッシャーがある'},
+  {id:'E04',cat:'E',text:'成果や実力より「上の人に気に入られているか」が評価・昇進に影響している'},
+  {id:'E05',cat:'E',text:'有給休暇を取る際に、行き先や理由を話すことが暗黙的に期待されている'},
+  {id:'E06',cat:'E',text:'飲み会・社内イベントへの参加が、「断りにくい空気」の中で求められる'},
+  {id:'E07',cat:'E',text:'誰かの失敗や欠点が、本人のいない場所で話題になることがある'},
+  {id:'E08',cat:'E',text:'社内に特定の「派閥」や「仲良しグループ」があり、それが業務にも影響する'},
+  {id:'E09',cat:'E',text:'特定の社員だけが許される言動や、暗黙の「例外ルール」が存在する'},
+  {id:'E10',cat:'E',text:'自分の本音や反対意見を言うと、場の雰囲気が壊れると感じる場面がある'},
+];
+
+// 4択：ある/ない × 理想的/残念ながら
+// スコアはどちらも「ある=1点、ない=0点」のみ
+const OPTS = [
+  { key:'pos-ideal', label:'✅ ある（理想的）',    hasIt: true  },
+  { key:'pos-sad',   label:'😕 ある（残念ながら）', hasIt: true  },
+  { key:'neg-ideal', label:'✨ ない（理想的）',    hasIt: false },
+  { key:'neg-sad',   label:'😔 ない（残念ながら）', hasIt: false },
+];
+
+const answers   = {};  // qId -> opt.key
+const feedbacks = {};  // qId -> {qText, text, time}
+let currentMode = 'manager';
+
+// ── BUILD UI ─────────────────────────────
+function build() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  CATS.forEach(cat => {
+    const qs = QUESTIONS.filter(q => q.cat === cat.id);
+    const block = mk('div', 'cat-block');
+    block.id = 'cat-' + cat.id;
+
+    // header
+    const head = mk('div', 'cat-head');
+    const ltr  = mk('div', 'cat-letter'); ltr.textContent = cat.id;
+    const info = mk('div', 'cat-info');
+    const tit  = mk('div', 'cat-title');  tit.textContent  = cat.label;
+    const sub  = mk('div', 'cat-sub');    sub.textContent   = cat.sub;
+    info.append(tit, sub);
+    const prog = mk('div', 'cat-prog');
+    prog.id = 'prog-' + cat.id;
+    prog.textContent = '0/10';
+    head.append(ltr, info, prog);
+    block.appendChild(head);
+
+    // questions
+    qs.forEach((q, qi) => {
+      const wrap = mk('div', 'q-wrap');
+
+      // main row: num | text | opts
+      const row = mk('div', 'q-row');
+      const num = mk('div', 'q-num');
+      num.textContent = String(qi + 1).padStart(2, '0');
+      const txt = mk('div', 'q-text');
+      txt.textContent = q.text;
+
+      const opts = mk('div', 'q-opts');
+      OPTS.forEach(opt => {
+        const btn = mk('button', 'opt');
+        btn.id = `opt-${q.id}-${opt.key}`;
+        btn.textContent = opt.label;
+        btn.onclick = () => select(q.id, opt.key);
+        opts.appendChild(btn);
+      });
+
+      row.append(num, txt, opts);
+
+      // feedback toggle
+      const tog = mk('button', 'fb-toggle');
+      tog.id = 'fb-tog-' + q.id;
+      tog.textContent = '💬 この質問へのコメント・改善提案';
+      tog.onclick = () => toggleFb(q.id);
+
+      // feedback area
+      const area = mk('div', 'q-feedback');
+      area.id = 'fb-area-' + q.id;
+      const field = mk('textarea', 'fb-field');
+      field.id    = 'fb-field-' + q.id;
+      field.placeholder = 'この質問への感想、言葉の違和感、追加してほしい質問などを自由に';
+      const send = mk('button', 'fb-submit');
+      send.textContent = '送信';
+      send.onclick = () => submitFb(q.id, q.text);
+      const sent = mk('span', 'fb-sent');
+      sent.id = 'fb-sent-' + q.id;
+      sent.textContent = '✓ 送信しました';
+      area.append(field, send, sent);
+
+      wrap.append(row, tog, area);
+      block.appendChild(wrap);
+    });
+
+    main.appendChild(block);
+  });
+
+  // reset
+  const rw = mk('div', 'reset-wrap');
+  const rb = mk('button', 'reset-btn');
+  rb.textContent = '回答をリセット';
+  rb.onclick = reset;
+  rw.appendChild(rb);
+
+  // feedback summary
+  const fbSum = mk('div', 'fb-summary');
+  fbSum.id = 'fb-summary';
+  const fbTitle = mk('div', 'fb-summary-title');
+  fbTitle.textContent = '📬 送信済みのコメント・改善提案';
+  const fbList = mk('ul', 'fb-list');
+  fbList.id = 'fb-list';
+  const fbEmpty = mk('li', 'fb-empty');
+  fbEmpty.textContent = 'まだコメントはありません';
+  fbList.appendChild(fbEmpty);
+  fbSum.append(fbTitle, fbList);
+
+  main.append(rw, fbSum);
+}
+
+// ── INTERACTIONS ─────────────────────────
+function select(qId, key) {
+  answers[qId] = key;
+  OPTS.forEach(opt => {
+    const btn = document.getElementById(`opt-${qId}-${opt.key}`);
+    if (btn) btn.className = 'opt' + (opt.key === key ? ' sel-' + key : '');
+  });
+  updateProgress();
+  updateCatProg(QUESTIONS.find(q => q.id === qId).cat);
+  updateResult();
+}
+
+function toggleFb(qId) {
+  const area = document.getElementById('fb-area-' + qId);
+  const tog  = document.getElementById('fb-tog-'  + qId);
+  area.classList.toggle('open');
+  tog.textContent = area.classList.contains('open')
+    ? '▲ 閉じる'
+    : '💬 この質問へのコメント・改善提案';
+}
+
+function submitFb(qId, qText) {
+  const field = document.getElementById('fb-field-' + qId);
+  const text  = field.value.trim();
+  if (!text) { field.focus(); return; }
+  feedbacks[qId] = { qText, text, time: new Date().toLocaleTimeString('ja-JP') };
+  document.getElementById('fb-sent-' + qId).style.display = 'inline';
+  field.value = '';
+  field.disabled = true;
+  const btn = document.querySelector(`#fb-area-${qId} .fb-submit`);
+  if (btn) btn.disabled = true;
+  updateFbList();
+}
+
+function updateFbList() {
+  const list = document.getElementById('fb-list');
+  const keys = Object.keys(feedbacks);
+  if (!keys.length) {
+    list.innerHTML = '<li class="fb-empty">まだコメントはありません</li>';
+    return;
+  }
+  list.innerHTML = '';
+  keys.forEach(qId => {
+    const f  = feedbacks[qId];
+    const li = mk('li');
+    li.innerHTML = `<span class="fb-q-ref">${qId}&nbsp;${esc(f.time)}</span><span>${esc(f.text)}</span>`;
+    list.appendChild(li);
+  });
+}
+
+// ── SCORING ──────────────────────────────
+// ある（理想的 or 残念ながら）= 1点、ない = 0点
+// 50問満点 → そのまま%
+
+function calcScore() {
+  let total = 0;
+  const catPts = {};
+  CATS.forEach(c => { catPts[c.id] = 0; });
+
+  QUESTIONS.forEach(q => {
+    const key = answers[q.id];
+    if (!key) return;
+    const opt = OPTS.find(o => o.key === key);
+    const pt  = opt.hasIt ? 1 : 0;
+    total += pt;
+    catPts[q.cat] += pt;
+  });
+
+  const answered = Object.keys(answers).length;
+  const pct = answered === 0 ? 0 : Math.round(total / 50 * 100);
+  return { pct, total, catPts, answered };
+}
+
+function getDiag(pct) {
+  if (pct <= 30) return { label:'乾燥注意',  desc:'慣習がほとんどない状態。静かな離職が進みやすい環境です。',              color:'#4a85c5' };
+  if (pct <= 50) return { label:'やや乾燥',  desc:'慣習はあるが少ない。差分を探しながら少しずつ加湿を。',               color:'#6baed6' };
+  if (pct <= 65) return { label:'適温ゾーン', desc:'バランスが取れた状態。慣習の質を磨く段階です。',                    color:'#2d6a4f' };
+  if (pct <= 80) return { label:'やや過湿',  desc:'慣習が多く、窒息感が生まれている可能性があります。',                  color:'#c77b2a' };
+  return               { label:'過湿注意',  desc:'同調圧力が強く、多様性の受容を阻んでいる可能性があります。',            color:'#b5403a' };
+}
+
+function updateResult() {
+  const { pct, catPts, answered } = calcScore();
+  if (answered === 0) return;
+
+  const diag = getDiag(pct);
+  document.getElementById('r-pct').innerHTML  = `${pct}<sup>%</sup>`;
+  document.getElementById('r-diag').textContent = diag.label;
+  document.getElementById('r-desc').textContent = diag.desc;
+  const meter = document.getElementById('r-meter');
+  meter.style.width           = pct + '%';
+  meter.style.backgroundColor = diag.color;
+
+  document.getElementById('r-chips').innerHTML = CATS.map(c => {
+    const catPct = Math.round(catPts[c.id] / 10 * 100);
+    return `<div class="cat-chip">${c.id} <strong>${catPct}%</strong></div>`;
+  }).join('');
+
+  document.getElementById('result-panel').classList.add('on');
+}
+
+function updateProgress() {
+  const n = Object.keys(answers).length;
+  document.getElementById('pb-fill').style.width = (n / 50 * 100) + '%';
+  document.getElementById('pb-text').textContent = `${n} / 50 回答済み`;
+}
+
+function updateCatProg(catId) {
+  const done = QUESTIONS.filter(q => q.cat === catId && answers[q.id]).length;
+  const el   = document.getElementById('prog-' + catId);
+  if (el) el.textContent = `${done}/10`;
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && mode === 'manager') || (i === 1 && mode === 'employee'));
+  });
+  document.getElementById('r-mode').textContent =
+    mode === 'manager' ? '経営者が把握している湿度' : '従業員が体感している湿度';
+}
+
+function reset() {
+  if (!confirm('回答をリセットしますか？')) return;
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.querySelectorAll('.opt').forEach(b => b.className = 'opt');
+  CATS.forEach(c => {
+    const el = document.getElementById('prog-' + c.id);
+    if (el) el.textContent = '0/10';
+  });
+  updateProgress();
+  document.getElementById('result-panel').classList.remove('on');
+}
+
+// ── UTILS ────────────────────────────────
+function mk(tag, cls) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  return e;
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+build();
+</script>
+</body>
+</html>

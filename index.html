@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>組織の湿度チェッカー｜BeeNii</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
 
 :root {
   --ink: #1c1a17;
@@ -13,62 +13,68 @@
   --ink-light: #8a8480;
   --paper: #f8f5f0;
   --paper-warm: #f0ece4;
-  --paper-card: #ffffff;
+  --card: #ffffff;
   --accent: #2d6a4f;
   --accent-light: #52b788;
   --accent-faint: #e8f5ee;
-  --warm: #b86e2a;
-  --warm-faint: #fdf0dc;
   --border: rgba(28,26,23,0.1);
-  --border-mid: rgba(28,26,23,0.18);
+  --border-mid: rgba(28,26,23,0.16);
+  --shadow: 0 1px 8px rgba(28,26,23,0.07);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { scroll-behavior: smooth; }
+
 body {
   font-family: 'Noto Sans JP', sans-serif;
   background: var(--paper);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
+  /* スマホでの余白調整 */
+  padding-bottom: 160px;
 }
 
-/* HEADER */
+/* ── HEADER ── */
 .header {
   background: var(--ink);
   color: var(--paper);
-  padding: 48px 24px 40px;
+  padding: 40px 20px 32px;
   text-align: center;
 }
 .header-eyebrow {
   font-size: 10px;
-  letter-spacing: .25em;
+  letter-spacing: .2em;
   text-transform: uppercase;
   color: var(--accent-light);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .header h1 {
   font-family: 'Noto Serif JP', serif;
-  font-size: clamp(20px, 5vw, 28px);
+  font-size: 22px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.45;
   margin-bottom: 8px;
 }
 .header p {
   font-size: 12px;
   color: rgba(248,245,240,.5);
-  max-width: 400px;
-  margin: 0 auto;
+  line-height: 1.6;
 }
 
-/* MODE BAR */
+/* ── MODE BAR ── */
 .mode-bar {
   display: flex;
   border-bottom: 1px solid var(--border);
   background: var(--paper-warm);
-  justify-content: center;
+  position: sticky;
+  top: 0;
+  z-index: 30;
 }
 .mode-btn {
-  padding: 13px 28px;
+  flex: 1;
+  padding: 13px 8px;
   font-size: 13px;
   font-weight: 500;
   border: none;
@@ -78,24 +84,25 @@ body {
   border-bottom: 2px solid transparent;
   font-family: inherit;
   transition: all .2s;
+  text-align: center;
 }
 .mode-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-/* PROGRESS */
+/* ── PROGRESS ── */
 .progress-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--paper-card);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
-  padding: 9px 20px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  position: sticky;
+  top: 47px;
+  z-index: 29;
 }
 .pb-track {
   flex: 1;
-  height: 3px;
+  height: 4px;
   background: var(--paper-warm);
   border-radius: 2px;
   overflow: hidden;
@@ -107,30 +114,30 @@ body {
   transition: width .3s ease;
   width: 0;
 }
-.pb-text { font-size: 11px; color: var(--ink-light); white-space: nowrap; }
+.pb-text { font-size: 11px; color: var(--ink-light); white-space: nowrap; min-width: 70px; text-align: right; }
 
-/* MAIN */
-.main { max-width: 700px; margin: 0 auto; padding: 28px 16px 160px; }
+/* ── MAIN ── */
+.main { padding: 16px 12px 20px; max-width: 640px; margin: 0 auto; }
 
-/* CATEGORY */
+/* ── CATEGORY ── */
 .cat-block {
-  margin-bottom: 28px;
-  border-radius: 10px;
+  margin-bottom: 20px;
+  border-radius: 12px;
   border: 1px solid var(--border);
-  background: var(--paper-card);
+  background: var(--card);
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(28,26,23,0.06);
+  box-shadow: var(--shadow);
 }
 .cat-head {
-  padding: 14px 18px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border);
   background: var(--paper-warm);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .cat-letter {
-  width: 30px; height: 30px;
+  width: 28px; height: 28px;
   border-radius: 50%;
   background: var(--ink);
   color: var(--paper);
@@ -140,159 +147,171 @@ body {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.cat-info { flex: 1; }
-.cat-title { font-weight: 700; font-size: 13px; }
-.cat-sub { font-size: 11px; color: var(--ink-light); }
-.cat-prog { font-size: 12px; color: var(--ink-light); white-space: nowrap; }
+.cat-info { flex: 1; min-width: 0; }
+.cat-title { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-sub { font-size: 11px; color: var(--ink-light); line-height: 1.4; margin-top: 1px; }
+.cat-prog { font-size: 11px; color: var(--ink-light); white-space: nowrap; flex-shrink: 0; }
 
-/* QUESTION ROW */
+/* ── QUESTION ── */
 .q-wrap { border-bottom: 1px solid var(--border); }
 .q-wrap:last-of-type { border-bottom: none; }
 
-.q-row {
+.q-row { padding: 13px 16px 10px; }
+
+.q-head {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 18px;
-  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 .q-num {
   font-size: 10px;
   font-weight: 700;
   color: var(--ink-light);
-  min-width: 20px;
   flex-shrink: 0;
+  padding-top: 2px;
+  min-width: 18px;
 }
 .q-text {
-  flex: 1;
-  font-size: 13px;
-  line-height: 1.65;
-  min-width: 180px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink);
 }
 
-/* 4 OPTIONS — horizontal */
+/* ── 4 OPTIONS: 2×2 グリッド（スマホ最適） ── */
 .q-opts {
-  display: flex;
-  gap: 5px;
-  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding-left: 26px;
 }
 .opt {
   border: 1.5px solid var(--border-mid);
-  border-radius: 6px;
-  padding: 5px 10px;
+  border-radius: 8px;
+  padding: 9px 10px;
   cursor: pointer;
   background: var(--paper);
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   color: var(--ink-mid);
-  white-space: nowrap;
+  text-align: center;
   transition: all .15s;
+  line-height: 1.4;
+  /* タップしやすい最小サイズ */
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-direction: column;
+  -webkit-appearance: none;
+  appearance: none;
+  user-select: none;
+}
+.opt:active { transform: scale(.97); }
+
+.opt-icon { font-size: 16px; line-height: 1; }
+.opt-label { font-size: 11px; line-height: 1.3; }
+
+/* selected */
+.opt.sel-pos-ideal,
+.opt.sel-pos-sad   { background: var(--accent); border-color: var(--accent); color: #fff; }
+.opt.sel-neg-ideal,
+.opt.sel-neg-sad   { background: var(--ink-mid); border-color: var(--ink-mid); color: #fff; }
+
+/* ── FEEDBACK ── */
+.fb-toggle {
   display: flex;
   align-items: center;
   gap: 4px;
-  line-height: 1;
-}
-.opt:hover { border-color: var(--ink); }
-
-/* selected */
-.opt.sel-pos-ideal { background: var(--accent); border-color: var(--accent); color: #fff; }
-.opt.sel-pos-sad   { background: var(--accent); border-color: var(--accent); color: #fff; }
-.opt.sel-neg-ideal { background: var(--ink-mid); border-color: var(--ink-mid); color: #fff; }
-.opt.sel-neg-sad   { background: var(--ink-mid); border-color: var(--ink-mid); color: #fff; }
-
-/* FEEDBACK */
-.fb-toggle {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 5px 18px 8px 50px;
+  padding: 6px 16px 10px 42px;
   font-size: 11px;
   color: var(--ink-light);
   background: none;
   border: none;
   cursor: pointer;
   font-family: inherit;
-  transition: color .15s;
+  width: 100%;
+  text-align: left;
 }
-.fb-toggle:hover { color: var(--accent); }
-
 .q-feedback {
   display: none;
-  padding: 0 18px 12px 50px;
+  padding: 0 16px 12px 42px;
+  flex-direction: column;
   gap: 8px;
-  align-items: flex-start;
 }
 .q-feedback.open { display: flex; }
-
 .fb-field {
-  flex: 1;
+  width: 100%;
   border: 1px solid var(--border-mid);
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
   font-family: inherit;
   color: var(--ink);
   resize: vertical;
   background: var(--paper);
-  min-height: 56px;
+  min-height: 72px;
   line-height: 1.6;
-  transition: border-color .15s;
+  /* iOSで拡大しないように */
+  font-size: 16px;
 }
 .fb-field:focus { outline: none; border-color: var(--accent); }
+.fb-row { display: flex; gap: 8px; align-items: center; }
 .fb-submit {
-  padding: 7px 14px;
+  flex-shrink: 0;
+  padding: 10px 16px;
   background: var(--ink);
   color: var(--paper);
   border: none;
-  border-radius: 5px;
-  font-size: 11px;
+  border-radius: 8px;
+  font-size: 13px;
   font-family: inherit;
   cursor: pointer;
-  white-space: nowrap;
-  align-self: flex-end;
+  min-height: 44px;
 }
-.fb-submit:hover { opacity: .75; }
 .fb-sent {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--accent);
-  align-self: flex-end;
-  padding-bottom: 3px;
   display: none;
 }
 
-/* RESULT PANEL */
+/* ── RESULT PANEL ── */
 .result-panel {
   position: fixed;
   bottom: 0; left: 0; right: 0;
   background: var(--ink);
   color: var(--paper);
-  padding: 16px 20px 18px;
+  padding: 14px 16px 20px;
+  /* iOS SafeArea */
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 100;
   display: none;
-  box-shadow: 0 -6px 28px rgba(0,0,0,.2);
+  box-shadow: 0 -4px 24px rgba(0,0,0,.22);
 }
 .result-panel.on { display: block; }
-.result-inner { max-width: 700px; margin: 0 auto; }
+.result-inner { max-width: 640px; margin: 0 auto; }
+
 .result-top {
   display: flex;
   align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
+  gap: 14px;
+  margin-bottom: 10px;
 }
 .result-pct {
   font-family: 'Noto Serif JP', serif;
-  font-size: 50px;
+  font-size: 46px;
   font-weight: 700;
   line-height: 1;
   color: var(--accent-light);
+  flex-shrink: 0;
 }
-.result-pct sup { font-size: 17px; opacity: .6; }
-.result-text { flex: 1; min-width: 160px; }
-.result-mode { font-size: 10px; letter-spacing: .15em; color: var(--accent-light); margin-bottom: 2px; }
-.result-diag { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
-.result-desc { font-size: 12px; color: rgba(248,245,240,.5); line-height: 1.6; }
+.result-pct sup { font-size: 16px; opacity: .6; }
+.result-text { flex: 1; min-width: 0; }
+.result-mode { font-size: 10px; letter-spacing: .12em; color: var(--accent-light); margin-bottom: 2px; }
+.result-diag { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.result-desc { font-size: 11px; color: rgba(248,245,240,.5); line-height: 1.55; }
+
 .meter-track {
   height: 4px;
   background: rgba(255,255,255,.12);
@@ -308,39 +327,40 @@ body {
 .meter-labels {
   display: flex;
   font-size: 9px;
-  color: rgba(248,245,240,.3);
+  color: rgba(248,245,240,.28);
+  margin-bottom: 8px;
 }
 .meter-labels div { text-align: center; }
-.cat-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+.cat-chips { display: flex; gap: 5px; flex-wrap: wrap; }
 .cat-chip {
   font-size: 10px;
   background: rgba(255,255,255,.07);
   border-radius: 4px;
   padding: 2px 7px;
-  color: rgba(248,245,240,.55);
+  color: rgba(248,245,240,.5);
 }
 .cat-chip strong { color: var(--accent-light); }
 
-/* RESET + FB SUMMARY */
-.reset-wrap { text-align: center; margin-top: 40px; }
+/* ── RESET + FB SUMMARY ── */
+.reset-wrap { text-align: center; margin-top: 32px; }
 .reset-btn {
-  padding: 9px 22px;
+  padding: 12px 28px;
   border: 1px solid var(--border-mid);
-  border-radius: 6px;
+  border-radius: 8px;
   background: none;
   color: var(--ink-light);
   font-size: 13px;
   font-family: inherit;
   cursor: pointer;
-  transition: all .15s;
+  min-height: 44px;
 }
-.reset-btn:hover { border-color: var(--ink); color: var(--ink); }
 
 .fb-summary {
-  margin-top: 36px;
+  margin-top: 28px;
   border: 1px dashed var(--border-mid);
   border-radius: 10px;
-  padding: 20px;
+  padding: 18px 16px;
   background: var(--paper-warm);
 }
 .fb-summary-title { font-weight: 700; font-size: 13px; margin-bottom: 10px; }
@@ -348,22 +368,15 @@ body {
 .fb-list li {
   font-size: 12px;
   color: var(--ink-mid);
-  padding: 6px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--border);
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-start;
 }
 .fb-list li:last-child { border-bottom: none; }
 .fb-q-ref { color: var(--ink-light); flex-shrink: 0; font-size: 11px; padding-top: 1px; }
-.fb-empty { color: var(--ink-light); font-size: 12px; list-style: none; }
-
-/* responsive: narrow screens → opts wrap below text */
-@media (max-width: 540px) {
-  .q-row { flex-wrap: wrap; }
-  .q-opts { flex-wrap: wrap; }
-  .result-pct { font-size: 38px; }
-}
+.fb-empty { color: var(--ink-light); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -371,7 +384,7 @@ body {
 <div class="header">
   <div class="header-eyebrow">組織の湿度研究 — BeeNii</div>
   <h1>組織の湿度チェッカー</h1>
-  <p>5カテゴリ × 10問、計50問で自社の文化的慣習を可視化する</p>
+  <p>5カテゴリ × 10問<br>自社の文化的慣習を可視化する診断ツール</p>
 </div>
 
 <div class="mode-bar">
@@ -386,7 +399,6 @@ body {
 
 <div class="main" id="main"></div>
 
-<!-- RESULT -->
 <div class="result-panel" id="result-panel">
   <div class="result-inner">
     <div class="result-top">
@@ -399,11 +411,11 @@ body {
     </div>
     <div class="meter-track"><div class="meter-fill" id="r-meter" style="width:0%"></div></div>
     <div class="meter-labels">
-      <div style="width:30%">乾燥（〜30%）</div>
+      <div style="width:30%">乾燥〜30%</div>
       <div style="width:20%">やや乾燥</div>
       <div style="width:15%">適温</div>
       <div style="width:15%">やや過湿</div>
-      <div style="width:20%">過湿（80%〜）</div>
+      <div style="width:20%">過湿80%〜</div>
     </div>
     <div class="cat-chips" id="r-chips"></div>
   </div>
@@ -411,11 +423,11 @@ body {
 
 <script>
 const CATS = [
-  { id:'A', label:'記念・承認の儀式',     sub:'個人の節目に、組織が「気づいて届ける」慣習' },
-  { id:'B', label:'コミュニケーション密度', sub:'業務外の「つながり」がどれだけ日常にあるか' },
+  { id:'A', label:'記念・承認の儀式',     sub:'個人の節目に組織が「気づいて届ける」慣習' },
+  { id:'B', label:'コミュニケーション密度', sub:'業務外のつながりがどれだけ日常にあるか' },
   { id:'C', label:'集団行事・越境の慣習',  sub:'組織の「境界線」をどこまで広げているか' },
   { id:'D', label:'公私の境界線',         sub:'プライベートと仕事の「交わり方」' },
-  { id:'E', label:'集団規範・不文律',     sub:'見えないルールが、組織をどれだけ縛っているか' },
+  { id:'E', label:'集団規範・不文律',     sub:'見えないルールが組織をどれだけ縛っているか' },
 ];
 
 const QUESTIONS = [
@@ -435,7 +447,7 @@ const QUESTIONS = [
   {id:'B04',cat:'B',text:'昼食を複数の社員が一緒に食べる光景が日常的にある'},
   {id:'B05',cat:'B',text:'デスクに家族・ペット・趣味の写真や小物を飾っている社員がいる'},
   {id:'B06',cat:'B',text:'出張や旅行から戻った社員が、同僚にお土産を配る習慣がある'},
-  {id:'B07',cat:'B',text:'社内報・社内SNS・社内ニュースレターなど、業務外の情報発信媒体がある'},
+  {id:'B07',cat:'B',text:'社内報・社内SNS・ニュースレターなど、業務外の情報発信媒体がある'},
   {id:'B08',cat:'B',text:'業務中に「最近どう？」など、仕事と無関係な会話が自然に発生する'},
   {id:'B09',cat:'B',text:'有給休暇を、理由を言わず気楽に取れる雰囲気がある'},
   {id:'B10',cat:'B',text:'立場・年次に関係なく、誰もが意見や提案を発言できる雰囲気がある'},
@@ -447,7 +459,7 @@ const QUESTIONS = [
   {id:'C06',cat:'C',text:'業務外のボランティア・地域貢献活動への参加が組織的に促されている'},
   {id:'C07',cat:'C',text:'育児休暇・介護休暇中の社員も、社内イベントに自然に声がかかる'},
   {id:'C08',cat:'C',text:'部署を超えたプロジェクトや交流の機会が、定期的に設けられている'},
-  {id:'C09',cat:'C',text:'社内にサークル・部活・共有の趣味スペースなど、業務外のコミュニティがある'},
+  {id:'C09',cat:'C',text:'社内にサークル・部活・共有の趣味スペースなど、業務外コミュニティがある'},
   {id:'C10',cat:'C',text:'会社の創立記念日など、会社の節目を全社で祝う慣習がある'},
   {id:'D01',cat:'D',text:'業務時間外に、同僚から仕事と無関係な連絡（SNS・LINEなど）が来る'},
   {id:'D02',cat:'D',text:'社員同士が、個人のSNSアカウントを相互フォローしている'},
@@ -471,83 +483,86 @@ const QUESTIONS = [
   {id:'E10',cat:'E',text:'自分の本音や反対意見を言うと、場の雰囲気が壊れると感じる場面がある'},
 ];
 
-// 4択：ある/ない × 理想的/残念ながら
-// スコアはどちらも「ある=1点、ない=0点」のみ
 const OPTS = [
-  { key:'pos-ideal', label:'✅ ある（理想的）',    hasIt: true  },
-  { key:'pos-sad',   label:'😕 ある（残念ながら）', hasIt: true  },
-  { key:'neg-ideal', label:'✨ ない（理想的）',    hasIt: false },
-  { key:'neg-sad',   label:'😔 ない（残念ながら）', hasIt: false },
+  { key:'pos-ideal', icon:'✅', label:'ある\n（理想的）',    hasIt:true  },
+  { key:'pos-sad',   icon:'😕', label:'ある\n（残念ながら）', hasIt:true  },
+  { key:'neg-ideal', icon:'✨', label:'ない\n（理想的）',    hasIt:false },
+  { key:'neg-sad',   icon:'😔', label:'ない\n（残念ながら）', hasIt:false },
 ];
 
-const answers   = {};  // qId -> opt.key
-const feedbacks = {};  // qId -> {qText, text, time}
+const answers   = {};
+const feedbacks = {};
 let currentMode = 'manager';
 
-// ── BUILD UI ─────────────────────────────
 function build() {
   const main = document.getElementById('main');
   main.innerHTML = '';
 
   CATS.forEach(cat => {
     const qs = QUESTIONS.filter(q => q.cat === cat.id);
-    const block = mk('div', 'cat-block');
+    const block = el('div', 'cat-block');
     block.id = 'cat-' + cat.id;
 
-    // header
-    const head = mk('div', 'cat-head');
-    const ltr  = mk('div', 'cat-letter'); ltr.textContent = cat.id;
-    const info = mk('div', 'cat-info');
-    const tit  = mk('div', 'cat-title');  tit.textContent  = cat.label;
-    const sub  = mk('div', 'cat-sub');    sub.textContent   = cat.sub;
+    // ヘッダー
+    const head = el('div', 'cat-head');
+    const ltr  = el('div', 'cat-letter'); ltr.textContent = cat.id;
+    const info = el('div', 'cat-info');
+    const tit  = el('div', 'cat-title'); tit.textContent = cat.label;
+    const sub  = el('div', 'cat-sub');  sub.textContent  = cat.sub;
     info.append(tit, sub);
-    const prog = mk('div', 'cat-prog');
+    const prog = el('div', 'cat-prog');
     prog.id = 'prog-' + cat.id;
     prog.textContent = '0/10';
     head.append(ltr, info, prog);
     block.appendChild(head);
 
-    // questions
+    // 質問
     qs.forEach((q, qi) => {
-      const wrap = mk('div', 'q-wrap');
+      const wrap = el('div', 'q-wrap');
+      const row  = el('div', 'q-row');
 
-      // main row: num | text | opts
-      const row = mk('div', 'q-row');
-      const num = mk('div', 'q-num');
-      num.textContent = String(qi + 1).padStart(2, '0');
-      const txt = mk('div', 'q-text');
-      txt.textContent = q.text;
+      // 番号＋テキスト
+      const qhead = el('div', 'q-head');
+      const num   = el('div', 'q-num');  num.textContent = String(qi+1).padStart(2,'0');
+      const txt   = el('div', 'q-text'); txt.textContent = q.text;
+      qhead.append(num, txt);
 
-      const opts = mk('div', 'q-opts');
+      // 2×2 ボタングリッド
+      const opts = el('div', 'q-opts');
       OPTS.forEach(opt => {
-        const btn = mk('button', 'opt');
+        const btn = el('button', 'opt');
         btn.id = `opt-${q.id}-${opt.key}`;
-        btn.textContent = opt.label;
+        // アイコン＋テキスト（改行で2行）
+        const icon = el('span','opt-icon'); icon.textContent = opt.icon;
+        const lbl  = el('span','opt-label');
+        lbl.innerHTML = opt.label.replace('\n','<br>');
+        btn.append(icon, lbl);
         btn.onclick = () => select(q.id, opt.key);
         opts.appendChild(btn);
       });
 
-      row.append(num, txt, opts);
+      row.append(qhead, opts);
 
-      // feedback toggle
-      const tog = mk('button', 'fb-toggle');
+      // フィードバック
+      const tog = el('button','fb-toggle');
       tog.id = 'fb-tog-' + q.id;
-      tog.textContent = '💬 この質問へのコメント・改善提案';
+      tog.innerHTML = '💬 コメント・改善提案を送る';
       tog.onclick = () => toggleFb(q.id);
 
-      // feedback area
-      const area = mk('div', 'q-feedback');
+      const area  = el('div','q-feedback');
       area.id = 'fb-area-' + q.id;
-      const field = mk('textarea', 'fb-field');
-      field.id    = 'fb-field-' + q.id;
-      field.placeholder = 'この質問への感想、言葉の違和感、追加してほしい質問などを自由に';
-      const send = mk('button', 'fb-submit');
+      const field = el('textarea','fb-field');
+      field.id = 'fb-field-' + q.id;
+      field.placeholder = 'この質問への感想・改善提案・追加してほしい質問など';
+      const fbrow = el('div','fb-row');
+      const send  = el('button','fb-submit');
       send.textContent = '送信';
       send.onclick = () => submitFb(q.id, q.text);
-      const sent = mk('span', 'fb-sent');
+      const sent  = el('span','fb-sent');
       sent.id = 'fb-sent-' + q.id;
       sent.textContent = '✓ 送信しました';
-      area.append(field, send, sent);
+      fbrow.append(send, sent);
+      area.append(field, fbrow);
 
       wrap.append(row, tog, area);
       block.appendChild(wrap);
@@ -556,171 +571,139 @@ function build() {
     main.appendChild(block);
   });
 
-  // reset
-  const rw = mk('div', 'reset-wrap');
-  const rb = mk('button', 'reset-btn');
-  rb.textContent = '回答をリセット';
-  rb.onclick = reset;
+  // リセット
+  const rw = el('div','reset-wrap');
+  const rb = el('button','reset-btn'); rb.textContent='回答をリセット'; rb.onclick=reset;
   rw.appendChild(rb);
 
-  // feedback summary
-  const fbSum = mk('div', 'fb-summary');
-  fbSum.id = 'fb-summary';
-  const fbTitle = mk('div', 'fb-summary-title');
-  fbTitle.textContent = '📬 送信済みのコメント・改善提案';
-  const fbList = mk('ul', 'fb-list');
-  fbList.id = 'fb-list';
-  const fbEmpty = mk('li', 'fb-empty');
-  fbEmpty.textContent = 'まだコメントはありません';
-  fbList.appendChild(fbEmpty);
-  fbSum.append(fbTitle, fbList);
+  // フィードバック一覧
+  const fbSum = el('div','fb-summary');
+  const fbTit = el('div','fb-summary-title'); fbTit.textContent='📬 送信済みコメント一覧';
+  const fbList= el('ul','fb-list'); fbList.id='fb-list';
+  const fbEmp = el('li','fb-empty'); fbEmp.textContent='まだコメントはありません';
+  fbList.appendChild(fbEmp);
+  fbSum.append(fbTit, fbList);
 
   main.append(rw, fbSum);
 }
 
-// ── INTERACTIONS ─────────────────────────
+// ── インタラクション ──────────────────
 function select(qId, key) {
   answers[qId] = key;
-  OPTS.forEach(opt => {
-    const btn = document.getElementById(`opt-${qId}-${opt.key}`);
-    if (btn) btn.className = 'opt' + (opt.key === key ? ' sel-' + key : '');
+  OPTS.forEach(o => {
+    const b = document.getElementById(`opt-${qId}-${o.key}`);
+    if(b) b.className = 'opt' + (o.key===key ? ' sel-'+key : '');
   });
   updateProgress();
-  updateCatProg(QUESTIONS.find(q => q.id === qId).cat);
+  updateCatProg(QUESTIONS.find(q=>q.id===qId).cat);
   updateResult();
 }
 
 function toggleFb(qId) {
-  const area = document.getElementById('fb-area-' + qId);
-  const tog  = document.getElementById('fb-tog-'  + qId);
+  const area = document.getElementById('fb-area-'+qId);
+  const tog  = document.getElementById('fb-tog-'+qId);
   area.classList.toggle('open');
-  tog.textContent = area.classList.contains('open')
+  tog.innerHTML = area.classList.contains('open')
     ? '▲ 閉じる'
-    : '💬 この質問へのコメント・改善提案';
+    : '💬 コメント・改善提案を送る';
 }
 
 function submitFb(qId, qText) {
-  const field = document.getElementById('fb-field-' + qId);
+  const field = document.getElementById('fb-field-'+qId);
   const text  = field.value.trim();
-  if (!text) { field.focus(); return; }
+  if(!text){ field.focus(); return; }
   feedbacks[qId] = { qText, text, time: new Date().toLocaleTimeString('ja-JP') };
-  document.getElementById('fb-sent-' + qId).style.display = 'inline';
-  field.value = '';
-  field.disabled = true;
+  document.getElementById('fb-sent-'+qId).style.display = 'inline';
+  field.value = ''; field.disabled = true;
   const btn = document.querySelector(`#fb-area-${qId} .fb-submit`);
-  if (btn) btn.disabled = true;
+  if(btn) btn.disabled = true;
   updateFbList();
 }
 
 function updateFbList() {
   const list = document.getElementById('fb-list');
   const keys = Object.keys(feedbacks);
-  if (!keys.length) {
-    list.innerHTML = '<li class="fb-empty">まだコメントはありません</li>';
-    return;
-  }
-  list.innerHTML = '';
-  keys.forEach(qId => {
-    const f  = feedbacks[qId];
-    const li = mk('li');
-    li.innerHTML = `<span class="fb-q-ref">${qId}&nbsp;${esc(f.time)}</span><span>${esc(f.text)}</span>`;
+  if(!keys.length){ list.innerHTML='<li class="fb-empty">まだコメントはありません</li>'; return; }
+  list.innerHTML='';
+  keys.forEach(qId=>{
+    const f=feedbacks[qId];
+    const li=el('li');
+    li.innerHTML=`<span class="fb-q-ref">${qId} ${esc(f.time)}</span><span>${esc(f.text)}</span>`;
     list.appendChild(li);
   });
 }
 
-// ── SCORING ──────────────────────────────
-// ある（理想的 or 残念ながら）= 1点、ない = 0点
-// 50問満点 → そのまま%
-
+// ── スコア ───────────────────────────
 function calcScore() {
-  let total = 0;
-  const catPts = {};
-  CATS.forEach(c => { catPts[c.id] = 0; });
-
-  QUESTIONS.forEach(q => {
-    const key = answers[q.id];
-    if (!key) return;
-    const opt = OPTS.find(o => o.key === key);
-    const pt  = opt.hasIt ? 1 : 0;
-    total += pt;
-    catPts[q.cat] += pt;
+  let total=0;
+  const catPts={};
+  CATS.forEach(c=>{ catPts[c.id]=0; });
+  QUESTIONS.forEach(q=>{
+    const key=answers[q.id];
+    if(!key) return;
+    const opt=OPTS.find(o=>o.key===key);
+    const pt=opt.hasIt?1:0;
+    total+=pt; catPts[q.cat]+=pt;
   });
-
-  const answered = Object.keys(answers).length;
-  const pct = answered === 0 ? 0 : Math.round(total / 50 * 100);
-  return { pct, total, catPts, answered };
+  const answered=Object.keys(answers).length;
+  const pct=answered===0?0:Math.round(total/50*100);
+  return {pct,catPts,answered};
 }
 
 function getDiag(pct) {
-  if (pct <= 30) return { label:'乾燥注意',  desc:'慣習がほとんどない状態。静かな離職が進みやすい環境です。',              color:'#4a85c5' };
-  if (pct <= 50) return { label:'やや乾燥',  desc:'慣習はあるが少ない。差分を探しながら少しずつ加湿を。',               color:'#6baed6' };
-  if (pct <= 65) return { label:'適温ゾーン', desc:'バランスが取れた状態。慣習の質を磨く段階です。',                    color:'#2d6a4f' };
-  if (pct <= 80) return { label:'やや過湿',  desc:'慣習が多く、窒息感が生まれている可能性があります。',                  color:'#c77b2a' };
-  return               { label:'過湿注意',  desc:'同調圧力が強く、多様性の受容を阻んでいる可能性があります。',            color:'#b5403a' };
+  if(pct<=30) return {label:'乾燥注意',  desc:'慣習がほとんどない状態。静かな離職が進みやすい環境です。',    color:'#4a85c5'};
+  if(pct<=50) return {label:'やや乾燥',  desc:'慣習は少なめ。差分を探しながら少しずつ加湿を。',           color:'#6baed6'};
+  if(pct<=65) return {label:'適温ゾーン', desc:'バランスが取れた状態。慣習の質を磨く段階です。',           color:'#2d6a4f'};
+  if(pct<=80) return {label:'やや過湿',  desc:'慣習が多め。窒息感が生まれていないか確認を。',             color:'#c77b2a'};
+  return             {label:'過湿注意',  desc:'同調圧力が強く、多様性の受容を阻んでいる可能性があります。', color:'#b5403a'};
 }
 
 function updateResult() {
-  const { pct, catPts, answered } = calcScore();
-  if (answered === 0) return;
-
-  const diag = getDiag(pct);
-  document.getElementById('r-pct').innerHTML  = `${pct}<sup>%</sup>`;
-  document.getElementById('r-diag').textContent = diag.label;
-  document.getElementById('r-desc').textContent = diag.desc;
-  const meter = document.getElementById('r-meter');
-  meter.style.width           = pct + '%';
-  meter.style.backgroundColor = diag.color;
-
-  document.getElementById('r-chips').innerHTML = CATS.map(c => {
-    const catPct = Math.round(catPts[c.id] / 10 * 100);
-    return `<div class="cat-chip">${c.id} <strong>${catPct}%</strong></div>`;
-  }).join('');
-
+  const {pct,catPts,answered}=calcScore();
+  if(answered===0) return;
+  const diag=getDiag(pct);
+  document.getElementById('r-pct').innerHTML=`${pct}<sup>%</sup>`;
+  document.getElementById('r-diag').textContent=diag.label;
+  document.getElementById('r-desc').textContent=diag.desc;
+  const m=document.getElementById('r-meter');
+  m.style.width=pct+'%'; m.style.backgroundColor=diag.color;
+  document.getElementById('r-chips').innerHTML=
+    CATS.map(c=>`<div class="cat-chip">${c.id} <strong>${Math.round(catPts[c.id]/10*100)}%</strong></div>`).join('');
   document.getElementById('result-panel').classList.add('on');
 }
 
 function updateProgress() {
-  const n = Object.keys(answers).length;
-  document.getElementById('pb-fill').style.width = (n / 50 * 100) + '%';
-  document.getElementById('pb-text').textContent = `${n} / 50 回答済み`;
+  const n=Object.keys(answers).length;
+  document.getElementById('pb-fill').style.width=(n/50*100)+'%';
+  document.getElementById('pb-text').textContent=`${n} / 50 回答済み`;
 }
 
 function updateCatProg(catId) {
-  const done = QUESTIONS.filter(q => q.cat === catId && answers[q.id]).length;
-  const el   = document.getElementById('prog-' + catId);
-  if (el) el.textContent = `${done}/10`;
+  const done=QUESTIONS.filter(q=>q.cat===catId&&answers[q.id]).length;
+  const e=document.getElementById('prog-'+catId);
+  if(e) e.textContent=`${done}/10`;
 }
 
 function setMode(mode) {
-  currentMode = mode;
-  document.querySelectorAll('.mode-btn').forEach((b, i) => {
-    b.classList.toggle('active', (i === 0 && mode === 'manager') || (i === 1 && mode === 'employee'));
+  currentMode=mode;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>{
+    b.classList.toggle('active',(i===0&&mode==='manager')||(i===1&&mode==='employee'));
   });
-  document.getElementById('r-mode').textContent =
-    mode === 'manager' ? '経営者が把握している湿度' : '従業員が体感している湿度';
+  document.getElementById('r-mode').textContent=
+    mode==='manager'?'経営者が把握している湿度':'従業員が体感している湿度';
 }
 
 function reset() {
-  if (!confirm('回答をリセットしますか？')) return;
-  Object.keys(answers).forEach(k => delete answers[k]);
-  document.querySelectorAll('.opt').forEach(b => b.className = 'opt');
-  CATS.forEach(c => {
-    const el = document.getElementById('prog-' + c.id);
-    if (el) el.textContent = '0/10';
-  });
+  if(!confirm('回答をリセットしますか？')) return;
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  document.querySelectorAll('.opt').forEach(b=>b.className='opt');
+  CATS.forEach(c=>{ const e=document.getElementById('prog-'+c.id); if(e) e.textContent='0/10'; });
   updateProgress();
   document.getElementById('result-panel').classList.remove('on');
 }
 
-// ── UTILS ────────────────────────────────
-function mk(tag, cls) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  return e;
-}
-function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
+function el(tag,cls){ const e=document.createElement(tag); if(cls) e.className=cls; return e; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 build();
 </script>
